@@ -1,0 +1,94 @@
+@startuml
+title Sistema de Biblioteca - Diagrama de Classes
+
+' ===============================
+' CLASSES PRINCIPAIS
+' ===============================
+
+class Leitor {
+  - nome : String
+  - endereco : String
+  - cidade : String
+  - estado : String
+  - telefone : String
+  - email : String
+  - documentoIdentificacao : String
+  - dataNascimento : Date
+  --
+  + getCategoria() : CategoriaLeitor
+}
+
+class CategoriaLeitor {
+  - codigo : int
+  - descricao : String
+  - maxDiasEmprestimo : int
+}
+
+class CategoriaObra {
+  - codigo : int
+  - descricao : String
+  - maxDiasEmprestimo : int
+  - taxaDiariaMulta : double
+}
+
+class Obra {
+  - codigo : int
+  - ISBN : String
+  - titulo : String
+  - dataPublicacao : Date
+  - numeroEdicao : int
+  - editora : String
+  - numeroPaginas : int
+  - autores : String
+  - palavrasChave : String
+  --
+  + getCategoria() : CategoriaObra
+}
+
+class Copia {
+  - idCopia : int
+  - disponivel : boolean
+}
+
+class Funcionario {
+  - nome : String
+  - endereco : String
+  - cidade : String
+  - estado : String
+  - telefone : String
+  - dataNascimento : Date
+}
+
+class Emprestimo {
+  - dataEmprestimo : Date
+  - dataPrevistaDevolucao : Date
+  - dataDevolucao : Date
+  - multaCalculada : double
+  --
+  + calcularDataPrevista() : Date
+  + calcularMulta() : double
+}
+
+' ===============================
+' RELACIONAMENTOS
+' ===============================
+
+Leitor "1" -- "1" CategoriaLeitor : pertence a >
+CategoriaLeitor "1" -- "*" Leitor : < classifica
+
+Obra "1" -- "1" CategoriaObra : pertence a >
+CategoriaObra "1" -- "*" Obra : < define
+
+Obra "1" -- "*" Copia : possui >
+Copia "*" -- "1" Obra : < representa
+
+Leitor "1" -- "*" Emprestimo : realiza >
+Emprestimo "*" -- "1" Leitor : < associado
+
+Funcionario "1" -- "*" Emprestimo : processa >
+Emprestimo "*" -- "1" Funcionario : < registrado por
+
+Copia "1" -right- "*" Emprestimo : é emprestada em >
+Emprestimo "*" -- "1" Copia : < refere-se
+
+@enduml

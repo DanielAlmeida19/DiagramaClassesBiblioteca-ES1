@@ -1,0 +1,81 @@
+@startuml
+' ======================================================
+' Diagrama Estrutural - Sistema para Biblioteca
+' ======================================================
+
+class Leitor {
+  - nome : String
+  - endereco : String
+  - cidade : String
+  - estado : String
+  - telefone : String
+  - email : String
+  - documentoIdentificacao : String
+  - dataNascimento : Date
+}
+
+class CategoriaLeitor {
+  - codigo : String
+  - descricao : String
+  - maxDiasEmprestimo : int
+}
+
+class CategoriaObra {
+  - codigo : String
+  - descricao : String
+  - maxDiasEmprestimo : int
+  - taxaMultaDiaria : double
+}
+
+class Obra {
+  - codigo : String
+  - ISBN : String
+  - titulo : String
+  - dataPublicacao : Date
+  - numEdicao : int
+  - editora : String
+  - numPaginas : int
+  - autores : String
+  - palavrasChave : String
+}
+
+class Copia {
+  - identificadorUnico : String
+  - status : String
+}
+
+class Funcionario {
+  - nome : String
+  - endereco : String
+  - cidade : String
+  - estado : String
+  - telefone : String
+  - dataNascimento : Date
+}
+
+class Emprestimo {
+  - dataEmprestimo : Date
+  - dataPrevistaDevolucao : Date
+}
+
+class Devolucao {
+  - dataDevolucao : Date
+  - valorMulta : double
+}
+
+' ======================================================
+' Relacionamentos
+' ======================================================
+
+Leitor "1" --> "0..*" Emprestimo : realiza >
+Emprestimo "1" --> "1" Copia : empresta >
+Emprestimo "1" --> "1" Funcionario : registrado por >
+Emprestimo "1" --> "0..1" Devolucao : gera >
+Leitor "1" --> "1" CategoriaLeitor : pertence a >
+CategoriaObra "1" *-- "0..*" Obra : contém >
+Obra "1" *-- "1..*" Copia : possui >
+CategoriaObra "1" --> "0..*" Devolucao : referencia >
+Devolucao "1" --> "1" Emprestimo : refere-se a >
+
+@enduml
+

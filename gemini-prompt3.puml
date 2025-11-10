@@ -1,0 +1,112 @@
+@startuml Biblioteca_Diagrama_Classes
+skinparam classAttributeIconVisible false
+
+' Classes Centrais
+class Leitor {
+  - id: Integer
+  - nome: String
+  - endereco: String
+  - cidade: String
+  - estado: String
+  - telefone: String
+  - email: String
+  - documento_identificacao: String
+  - data_nascimento: Date
+  - bloqueado_por_multa: Boolean = false ' Adicionado por análise (restrição)
+  - num_obras_emprestadas: Integer = 0 ' Adicionado por análise (restrição)
+}
+
+class CategoriaLeitor {
+  - codigo_categoria: String
+  - descricao: String
+  - max_dias_emprestimo: Integer
+  - max_obras_simultaneas: Integer ' Adicionado por análise (restrição)
+}
+
+class Funcionario {
+  - id: Integer
+  - nome: String
+  - endereco: String
+  - cidade: String
+  - estado: String
+  - telefone: String
+  - data_nascimento: Date
+}
+
+' Classes de Obra
+class ObraLiteraria {
+  - codigo: String
+  - ISBN: String
+  - titulo: String
+  - autores: String
+  - palavras_chave: String
+  - data_publicacao: Date
+  - numero_edicao: Integer
+  - editora: String
+  - numero_pagina: Integer
+}
+
+class CategoriaObraLiteraria {
+  - codigo_categoria: String
+  - descricao: String
+  - max_dias_emprestimo: Integer
+  - taxa_diaria_multa: Decimal
+}
+
+class CopiaObra {
+  - identificador_unico: String
+  - status: StatusCopia ' Adicionado por análise (Disponivel, Emprestada, Perdida, Manutencao)
+}
+
+' Classes de Transação
+class Emprestimo {
+  - data_emprestimo: Date
+  - data_prevista_devolucao: Date
+  - data_devolucao: Date ' Atributo da Devolução (Resolução de Ambiguidade B1.7)
+  - funcionario_devolucao: Funcionario ' Atributo da Devolução (Resolução de Ambiguidade B1.7)
+  - is_devolvida: Boolean = false
+}
+
+class Multa {
+  - valor_total: Decimal
+  - dias_atraso: Integer
+  - data_calculo: Date
+  - status_multa: StatusMulta ' Adicionado por análise (Pendente, Paga, Cancelada)
+}
+
+enum StatusMulta {
+  Pendente
+  Paga
+  Cancelada
+}
+
+enum StatusCopia {
+  Disponivel
+  Emprestada
+  Perdida
+  Manutencao
+}
+
+' Relacionamentos (Associação Simples por padrão, a menos que especificado)
+
+' Leitor e CategoriaLeitor (Composição/Agregação)
+CategoriaLeitor "1" <--o "0..*" Leitor : possui >
+
+' Obra e CategoriaObra (Composição/Agregação)
+CategoriaObraLiteraria "1" <--o "0..*" ObraLiteraria : possui >
+
+' Obra e Cópia (Composição)
+ObraLiteraria "1" *-- "1..*" CopiaObra : inclui >
+
+' Empréstimo e Leitor
+Leitor "1" o--> "0..*" Emprestimo : realiza >
+
+' Empréstimo e Funcionário (Responsável pelo Empréstimo)
+Funcionario "1" o--> "0..*" Emprestimo : registra_emprestimo >
+
+' Empréstimo e Cópia da Obra
+CopiaObra "1" o--> "0..1" Emprestimo : é_emprestada_em >
+
+' Empréstimo e Multa (Associação com atributo)
+Emprestimo "1" -- "0..1" Multa : gera >
+@enduml

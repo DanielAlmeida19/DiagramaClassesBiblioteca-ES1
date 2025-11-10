@@ -1,0 +1,152 @@
+@startuml
+' Sistema Biblioteca - Diagrama de Classes (PUML)
+' Modelagem baseada em: Especificacao-de-Requisitos.pdf. :contentReference[oaicite:1]{index=1}
+
+' --- Classes principais ---
+class Leitor {
+  + leitorId : Long
+  + nome : String
+  + documentoIdentificacao : String
+  + dataNascimento : Date
+  + telefone : String
+  + email : String
+  + endereco_logradouro : String
+  + endereco_numero : String
+  + endereco_complemento : String
+  + cidade : String
+  + estado : String
+  --
+  + createdAt : Date
+  + updatedAt : Date
+}
+
+class CategoriaLeitor {
+  + categoriaLeitorId : Long
+  + codigo : String
+  + descricao : String
+  + numeroMaximoDiasEmprestimo : Integer
+  + maxItemsSimultaneos : Integer
+}
+
+class Obra {
+  + obraId : Long
+  + codigo : String
+  + isbn : String
+  + titulo : String
+  + dataPublicacao : Date
+  + numeroEdicao : String
+  + editora : String
+  + numeroPaginas : Integer
+  + palavrasChave : String
+  --
+  + createdAt : Date
+  + updatedAt : Date
+}
+
+class CategoriaObra {
+  + categoriaObraId : Long
+  + codigo : String
+  + descricao : String
+  + numeroMaximoDiasEmprestimo : Integer
+  + taxaDiariaMulta : Decimal
+  + multaMaxima : Decimal
+}
+
+class Exemplar {
+  + exemplarId : Long
+  + codigoExemplar : String    ' identificador único da cópia
+  + status : String            ' e.g.: DISPONIVEL, EMPRESTADO, RESERVADO, PERDIDO, DANIFICADO
+  + localizacao : String
+  + patrimonio : String
+  + dataAquisicao : Date
+  --
+  + createdAt : Date
+  + updatedAt : Date
+}
+
+class Funcionario {
+  + funcionarioId : Long
+  + nome : String
+  + telefone : String
+  + email : String
+  + endereco_logradouro : String
+  + endereco_numero : String
+  + cidade : String
+  + estado : String
+  + dataNascimento : Date
+  + papel : String   ' e.g.: BIBLIOTECARIO, ADMIN
+  --
+  + createdAt : Date
+  + updatedAt : Date
+}
+
+class Emprestimo {
+  + emprestimoId : Long
+  + dataEmprestimo : Date
+  + dataPrevistaDevolucao : Date
+  + dataDevolucao : Date [0..1]
+  + diasAtraso : Integer [0..1]
+  + valorMulta : Decimal [0..1]
+  + status : String ' e.g.: ATIVO, ENCERRADO, ATRASADO
+  --
+  + createdAt : Date
+  + updatedAt : Date
+}
+
+class Autor {
+  + autorId : Long
+  + nome : String
+  + nacionalidade : String
+}
+
+' (opcional) Reserva / Fila de espera
+class Reserva {
+  + reservaId : Long
+  + dataReserva : Date
+  + posicao : Integer
+  + status : String ' e.g.: ATIVA, ATENDIDA, CANCELADA
+  --
+  + createdAt : Date
+  + updatedAt : Date
+}
+
+' --- Relacionamentos (com cardinalidades, navegabilidade e tipo) ---
+' 1) CategoriaLeitor 1 .. * Leitor (associação)
+CategoriaLeitor "1" <--> "0..*" Leitor : pertenceA
+
+' 2) CategoriaObra 1 .. * Obra (associação)
+CategoriaObra "1" <--> "0..*" Obra : classifica
+
+' 3) Obra *-- Exemplar (composição: Exemplar existe somente dentro do contexto da Obra)
+Obra "1" *-- "0..*" Exemplar : possui
+
+' 4) Exemplar <-- Emprestimo --> Leitor
+'    Emprestimo contém atributos de relacionamento (datas, multa, status)
+Leitor "1" <-- "0..*" Emprestimo : realiza
+Emprestimo "1" --> "1" Exemplar : referenciaExemplar
+Emprestimo "1" --> "0..1" Funcionario : realizadoPor
+
+' Navegabilidade: pode-se navegar de Emprestimo para Exemplar e para Leitor/Funcionario.
+' (Emprestimo "aponta para" Exemplar e Funcionario)
+
+' 5) Obra -- Autor (associação muitos-para-muitos)
+Obra "1" <-- "0..*" Autor : escritoPor
+' Observação: se desejar atributos no relacionamento (ex: ordem), modelar Entidade associativa WorkAuthor.
+
+' 6) Reserva liga Leitor e Exemplar (um leitor pode reservar muitos exemplares; um exemplar pode ter N reservas => fila)
+Leitor "1" <-- "0..*" Reserva : faz
+Reserva "1" --> "1" Exemplar : paraExemplar
+
+' 7) Histórico de empréstimos: Exemplar 0..* Emprestimo (já representado via Emprestimo -> Exemplar)
+Exemplar "1" <-- "0..*" Emprestimo : historicoDe
+
+' 8) Permitir que um Funcionario também seja Leitor (opcional) - associação opcional
+Funcionario "0..1" -- "0..1" Leitor : podeSer
+
+' --- Notas:
+' - Todas as associações possuem multiplicidades e direções (setas) onde relevante.
+' - Exemplo: composição Obra *-- Exemplar demonstra que o exemplar depende conceitualmente da obra.
+' - Emprestimo centraliza atributos relacionados ao relacionamento (dataEmprestimo, dataPrevistaDevolucao, dataDevolucao, valorMulta).
+' - Reserva modelada separadamente para permitir fila de espera/posicao.
+@enduml
+

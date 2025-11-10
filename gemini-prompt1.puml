@@ -1,0 +1,109 @@
+@startuml Biblioteca_Diagrama_de_Classes
+
+title Diagrama de Classes - Sistema para Biblioteca
+
+' Classes
+class Leitor {
+  - nome
+  - endereco
+  - cidade
+  - estado
+  - telefone
+  - email
+  - documentoIdentificacao
+  - dataNascimento
+  - categoria: CategoriaLeitor
+  + incluir()
+  + alterar()
+  + remover()
+}
+
+class CategoriaLeitor {
+  - codigo: int
+  - descricao: String
+  - maxDiasEmprestimo: int
+  + incluir()
+  + alterar()
+  + remover()
+}
+
+class Funcionario {
+  - nome
+  - endereco
+  - cidade
+  - estado
+  - telefone
+  - dataNascimento
+  + incluir()
+  + alterar()
+  + remover()
+}
+
+class ObraLiteraria {
+  - codigo: int
+  - ISBN: String
+  - titulo: String
+  - autores: List<String>
+  - palavrasChave: List<String>
+  - dataPublicacao: Date
+  - numeroEdicao: int
+  - editora: String
+  - numeroPagina: int
+  - categoria: CategoriaObra
+  + incluir()
+  + alterar()
+  + remover()
+}
+
+class CategoriaObra {
+  - codigo: int
+  - descricao: String
+  - maxDiasEmprestimo: int
+  - taxaDiariaMulta: double
+  + incluir()
+  + alterar()
+  + remover()
+}
+
+class CopiaObra {
+  - identificadorUnico: int
+  - obra: ObraLiteraria
+}
+
+class Emprestimo {
+  - dataEmprestimo: Date
+  - dataPrevistaDevolucao: Date
+  + calcularDataPrevistaDevolucao()
+  + registrarEmprestimo()
+}
+
+class Devolucao {
+  - dataDevolucao: Date
+  - emprestimo: Emprestimo
+  + calcularMulta(): double
+  + registrarDevolucao()
+}
+
+' Relacionamentos (Associações e Composições)
+
+' 1. Leitor e CategoriaLeitor
+CategoriaLeitor "1" -- "0..*" Leitor : possui
+
+' 2. ObraLiteraria e CategoriaObra (Composição)
+CategoriaObra "1" *-- "0..*" ObraLiteraria : possui
+
+' 3. ObraLiteraria e CopiaObra (Composição)
+ObraLiteraria "1" *-right- "1..*" CopiaObra : possui
+
+' 4. Empréstimo
+Leitor "1" -- "0..*" Emprestimo : realiza
+Funcionario "1" -- "0..*" Emprestimo : éResponsávelPor
+CopiaObra "1" -- "0..*" Emprestimo : éCópiaEmprestada
+
+' 5. Devolução
+Emprestimo "1" -- "1" Devolucao : pertenceA
+
+' 6. Relatório/Consulta (Requisito de sistema, não é uma classe de entidade)
+' O sistema deve emitir relatórios e consultas
+
+@enduml

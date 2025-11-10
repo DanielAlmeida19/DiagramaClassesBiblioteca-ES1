@@ -1,0 +1,116 @@
+@startuml
+skinparam ClassAttributeIconStyle none
+
+' ---------------------------------
+' Classes de Entidades Principais
+' ---------------------------------
+
+class Leitor {
+  - nome: String
+  - endereco: String
+  - cidade: String
+  - estado: String
+  - telefone: String
+  - email: String
+  - documentoIdentificacao: String {unique}
+  - dataNascimento: Date
+}
+
+class CategoriaLeitor {
+  - codigo: String {unique}
+  - descricao: String
+  - numMaxDiasEmprestimo: Integer
+}
+
+class Funcionario {
+  - id: Integer {unique}
+  - nome: String
+  - endereco: String
+  - cidade: String
+  - estado: String
+  - telefone: String
+  - dataNascimento: Date
+}
+
+class ObraLiteraria {
+  - codigo: String {unique}
+  - ISBN: String
+  - titulo: String
+  - autores: Set<String>
+  - palavrasChave: Set<String>
+  - dataPublicacao: Date
+  - numEdicao: Integer
+  - editora: String
+  - numPagina: Integer
+}
+
+class CategoriaObraLiteraria {
+  - codigo: String {unique}
+  - descricao: String
+  - numMaxDiasEmprestimo: Integer
+  - taxaDiariaMulta: Real
+}
+
+' A Cópia é uma "parte" da Obra, portanto, é uma Composição.
+class CopiaObraLiteraria {
+  - identificadorUnico: String {unique}
+}
+
+' ---------------------------------
+' Classes de Relacionamentos (Associações com Atributos)
+' ---------------------------------
+
+' O Empréstimo é uma associação entre Leitor, Cópia e Funcionario (o responsável pelo lançamento).
+class Emprestimo {
+  - dataEmprestimo: Date
+  - dataPrevistaDevolucao: Date
+}
+
+' A Multa é calculada automaticamente na Devolução, mas é um conceito separado que pode ser modelado para registro/pagamento.
+class Multa {
+  - valor: Real
+  - numDiasAtraso: Integer
+}
+
+' A Devolução é o evento de finalizar um Empréstimo, gerando Multa se necessário.
+class Devolucao {
+  - dataDevolucao: Date
+}
+
+' ---------------------------------
+' Relacionamentos
+' ---------------------------------
+
+' **Relacionamento Leitor - CategoriaLeitor (Associação Simples)**
+' Requisito B1.1: O Leitor possui uma Categoria de Leitor.
+' Requisito B1.2: Uma Categoria pode ter N Leitores.
+Leitor "1" -> "1" CategoriaLeitor : pertenceA >
+
+' **Relacionamento ObraLiteraria - CategoriaObraLiteraria (Associação Simples)**
+' Requisito B1.4: Cada Obra possui um código da Categoria de Obra Literária.
+' Requisito B1.3: Uma Categoria pode ter N Obras.
+ObraLiteraria "1" -> "1" CategoriaObraLiteraria : éDoTipo >
+
+' **Relacionamento ObraLiteraria - CopiaObraLiteraria (Composição)**
+' Requisito B1.4: Cada obra pode possuir uma ou mais cópias. O identificador da cópia é único. O ciclo de vida da cópia depende da obra.
+ObraLiteraria "1" *-- "1..*" CopiaObraLiteraria : <<composição>> possui >
+
+' **Relacionamento Emprestimo (Associações Simples)**
+' Requisito B1.6:
+' 1. Empréstimo é feito por um Leitor.
+Leitor "1" <-down- "0..*" Emprestimo : <<associação>> efetua <
+' 2. Empréstimo refere-se a uma Cópia da Obra.
+CopiaObraLiteraria "1" <- "0..*" Emprestimo : <<associação>> éEmprestada <
+' 3. Empréstimo é supervisionado por um Funcionário.
+Funcionario "1" <- "0..*" Emprestimo : <<associação>> éResponsavel <
+
+' **Relacionamento Devolucao - Emprestimo (Associação Simples)**
+' Requisito B1.7: A devolução refere-se à finalização de um empréstimo.
+Emprestimo "1" <- "0..1" Devolucao : <<associação>> finaliza <
+
+' **Relacionamento Devolucao - Multa (Associação Simples)**
+' Requisito B1.7: O sistema deve calcular multa se houver atraso na devolução. A multa está associada a uma devolução.
+Devolucao "1" o-- "0..1" Multa : <<agregação>> gera >
+' Multa "0..1" -- "1" Devolucao : <<associação>> éGeradaEm <
+
+@enduml
